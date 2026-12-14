@@ -1,6 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v4";
 import { captureException } from "@sentry/node";
-import { type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { type SUPPORTED_COOKIE_LANGUAGES } from "~/i18n.shared";
 import { insertParametersIntoLocale } from "~/lib/utils/i18n";
