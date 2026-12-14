@@ -213,18 +213,18 @@ export function checkLocalEnvironment() {
 
 export async function createSupabaseAdmin() {
   const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseServiceRoleKey = process.env.SERVICE_ROLE_KEY;
+  const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
   if (supabaseUrl === undefined) {
     throw new Error(
       "No SUPABASE_URL provided via the .env file. Database could not be seeded."
     );
   }
-  if (supabaseServiceRoleKey === undefined) {
+  if (supabaseSecretKey === undefined) {
     throw new Error(
-      "No SERVICE_ROLE_KEY provided via the .env file. Database could not be seeded."
+      "No SUPABASE_SECRET_KEY provided via the .env file. Database could not be seeded."
     );
   }
-  const authClient = createClient(supabaseUrl, supabaseServiceRoleKey);
+  const authClient = createClient(supabaseUrl, supabaseSecretKey);
   console.log(`Successfully created auth client`);
   return authClient;
 }
@@ -262,7 +262,7 @@ export async function uploadImageBucketData(
       try {
         // TODO: Refactor using different image depending on entity and image type
         const data = await fs.readFile(
-          "./app/assets/default-event-background.webp"
+          "./prisma/scripts/seed-database/background.jpg"
         );
         const fileTypeResult = await fileTypeFromBuffer(data);
         if (fileTypeResult === undefined) {

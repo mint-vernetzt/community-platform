@@ -29,11 +29,10 @@ export type ProjectAttachmentSettingsLocales =
 
 export async function uploadFile(options: {
   formData: FormData;
-  authClient: SupabaseClient;
   slug: string;
   locales: ProjectAttachmentSettingsLocales;
 }) {
-  const { formData, authClient, slug, locales } = options;
+  const { formData, slug, locales } = options;
   const bucket = formData.get(BUCKET_FIELD_NAME);
   // TODO: How can we add this to the zod ctx?
   if (bucket !== BUCKET_NAME_DOCUMENTS && bucket !== BUCKET_NAME_IMAGES) {
@@ -59,7 +58,6 @@ export async function uploadFile(options: {
       const { file } = data;
       const { fileMetadataForDatabase, error } = await uploadFileToStorage({
         file,
-        authClient,
         bucket,
       });
       if (error !== null) {

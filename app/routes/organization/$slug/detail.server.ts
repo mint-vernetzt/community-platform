@@ -1,21 +1,21 @@
-import { type SupabaseClient } from "@supabase/supabase-js";
-import { BlurFactor, getImageURL, ImageSizes } from "~/images.server";
-import { filterOrganizationByVisibility } from "~/public-fields-filtering.server";
-import { prismaClient } from "~/prisma.server";
-import { getPublicURL, uploadFileToStorage } from "~/storage.server";
-import { type SUPPORTED_COOKIE_LANGUAGES } from "~/i18n.shared";
-import { type ArrayElement } from "~/lib/utils/types";
-import { type languageModuleMap } from "~/locales/.server";
 import { parseWithZod } from "@conform-to/zod/v4";
+import { captureException } from "@sentry/node";
+import { type SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import {
   createImageUploadSchema,
   disconnectImageSchema,
 } from "~/components/legacy/ImageCropper/ImageCropper";
-import { captureException } from "@sentry/node";
-import { FILE_FIELD_NAME } from "~/storage.shared";
-import { z } from "zod";
-import { insertParametersIntoLocale } from "~/lib/utils/i18n";
+import { type SUPPORTED_COOKIE_LANGUAGES } from "~/i18n.shared";
+import { BlurFactor, getImageURL, ImageSizes } from "~/images.server";
 import { DefaultImages } from "~/images.shared";
+import { insertParametersIntoLocale } from "~/lib/utils/i18n";
+import { type ArrayElement } from "~/lib/utils/types";
+import { type languageModuleMap } from "~/locales/.server";
+import { prismaClient } from "~/prisma.server";
+import { filterOrganizationByVisibility } from "~/public-fields-filtering.server";
+import { getPublicURL, uploadFileToStorage } from "~/storage.server";
+import { FILE_FIELD_NAME } from "~/storage.shared";
 import { triggerEntityScore } from "~/utils.server";
 
 export type OrganizationDetailLocales = (typeof languageModuleMap)[ArrayElement<
@@ -258,17 +258,15 @@ export function addImgUrls(
 export async function uploadImage(options: {
   request: Request;
   formData: FormData;
-  authClient: SupabaseClient;
   slug: string;
   locales: OrganizationDetailLocales;
 }) {
-  const { request, formData, authClient, slug, locales } = options;
+  const { request, formData, slug, locales } = options;
   const submission = await parseWithZod(formData, {
     schema: createImageUploadSchema(locales).transform(async (data, ctx) => {
       const { file, bucket, uploadKey } = data;
       const { fileMetadataForDatabase, error } = await uploadFileToStorage({
         file,
-        authClient,
         bucket,
       });
       if (error !== null) {

@@ -1,19 +1,18 @@
-import { type SUPPORTED_COOKIE_LANGUAGES } from "~/i18n.shared";
-import { type ArrayElement } from "~/lib/utils/types";
-import { type languageModuleMap } from "~/locales/.server";
-import { prismaClient } from "~/prisma.server";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { captureException } from "@sentry/node";
-import { INTENT_FIELD_NAME } from "~/form-helpers";
 import { z } from "zod";
-import { type SupabaseClient } from "@supabase/supabase-js";
 import {
   createImageUploadSchema,
   disconnectImageSchema,
 } from "~/components/legacy/ImageCropper/ImageCropper";
+import { INTENT_FIELD_NAME } from "~/form-helpers";
+import { type SUPPORTED_COOKIE_LANGUAGES } from "~/i18n.shared";
+import { insertParametersIntoLocale } from "~/lib/utils/i18n";
+import { type ArrayElement } from "~/lib/utils/types";
+import { type languageModuleMap } from "~/locales/.server";
+import { prismaClient } from "~/prisma.server";
 import { uploadFileToStorage } from "~/storage.server";
 import { FILE_FIELD_NAME } from "~/storage.shared";
-import { insertParametersIntoLocale } from "~/lib/utils/i18n";
 import { publishSchema } from "./detail.shared";
 
 export type ProjectDetailLocales = (typeof languageModuleMap)[ArrayElement<
@@ -23,17 +22,15 @@ export type ProjectDetailLocales = (typeof languageModuleMap)[ArrayElement<
 export async function uploadImage(options: {
   request: Request;
   formData: FormData;
-  authClient: SupabaseClient;
   slug: string;
   locales: ProjectDetailLocales;
 }) {
-  const { request, formData, authClient, slug, locales } = options;
+  const { request, formData, slug, locales } = options;
   const submission = await parseWithZod(formData, {
     schema: createImageUploadSchema(locales).transform(async (data, ctx) => {
       const { file, bucket, uploadKey } = data;
       const { fileMetadataForDatabase, error } = await uploadFileToStorage({
         file,
-        authClient,
         bucket,
       });
       if (error !== null) {

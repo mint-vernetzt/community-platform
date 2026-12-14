@@ -68,14 +68,13 @@ export async function getEventBySlugWithBackground(
 
 export async function changeEventBackground(options: {
   slug: string;
-  authClient: SupabaseClient;
   data: {
     file?: File;
     description: string | null;
     credits?: string | null;
   };
 }) {
-  const { slug, authClient, data } = options;
+  const { slug, data } = options;
   const { file, ...rest } = data;
 
   if (typeof file === "undefined") {
@@ -96,7 +95,6 @@ export async function changeEventBackground(options: {
 
   const { fileMetadataForDatabase, error } = await uploadFileToStorage({
     file,
-    authClient,
     bucket: BUCKET_NAME_IMAGES,
   });
 

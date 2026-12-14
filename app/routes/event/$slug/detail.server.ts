@@ -1245,7 +1245,6 @@ async function createEventAbuseReport(options: {
 export async function uploadBackgroundImage(options: {
   request: Request;
   formData: FormData;
-  authClient: SupabaseClient;
   slug: string;
   locales: {
     errors: {
@@ -1284,13 +1283,12 @@ export async function uploadBackgroundImage(options: {
     };
   };
 }) {
-  const { request, formData, authClient, slug, locales } = options;
+  const { request, formData, slug, locales } = options;
   const submission = await parseWithZod(formData, {
     schema: createImageUploadSchema(locales).transform(async (data, ctx) => {
       const { file, bucket, uploadKey } = data;
       const { fileMetadataForDatabase, error } = await uploadFileToStorage({
         file,
-        authClient,
         bucket,
       });
       if (error !== null) {

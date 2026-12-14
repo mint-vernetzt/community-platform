@@ -149,7 +149,7 @@ async function main(
     "vite-node",
     "prisma/scripts/truncate-tables/index.ts",
   ]);
-  await executeCommand("npm", ["run", "prisma:migrate"]);
+  await executeCommand("npm", ["run", "prisma:migrate:dev"]);
   await executeCommand("npx", [
     "vite-node",
     "prisma/scripts/german-states-and-districts-dataset/load-german-states-and-districts.ts",
@@ -164,15 +164,7 @@ async function main(
   ]);
   await executeCommand("npx", [
     "vite-node",
-    "supabase/scripts/create-buckets/index.ts",
-  ]);
-  await executeCommand("npx", [
-    "vite-node",
     "supabase/scripts/empty-buckets/index.ts",
-  ]);
-  await executeCommand("npx", [
-    "vite-node",
-    "prisma/scripts/apply-bucket-rls/index.ts",
   ]);
   await executeCommand("npx", [
     "vite-node",
