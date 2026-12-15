@@ -7,10 +7,6 @@ endif
 help:
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-project-dev: prisma-migrate-dev german-states-and-districts-dataset import-datasets  ## Run prisma-migrate-dev -> german-states-and-districts-dataset -> import-datasets
-
-project-prod: prisma-migrate-prod german-states-and-districts-dataset import-datasets  ## Run prisma-migrate-prod -> german-states-and-districts-dataset -> import-datasets
-
 prisma-migrate-dev: ## Dev: create & apply migrations (interactive, uses shadow DB)
 	npm run prisma:migrate:dev
 
