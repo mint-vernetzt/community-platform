@@ -10,8 +10,11 @@ help:
 prisma-migrate-dev: ## Dev: create & apply migrations (interactive, uses shadow DB)
 	npm run prisma:migrate:dev
 
-prisma-migrate-prod: ## Prod: status (info) -> deploy -> generate; aborts on real error
+prisma-migrate-prod-check: ## Prod: status (info) -> diff (info)
 	-npm run prisma:migrate:status
+	-npm run prisma:migrate:diff
+
+prisma-migrate-prod-apply: ## Prod: deploy -> generate; aborts on real error
 	npm run prisma:migrate:deploy
 	npm run prisma:generate
 

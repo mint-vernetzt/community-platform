@@ -19,6 +19,7 @@
     "prisma:generate": "node -r dotenv/config node_modules/.bin/prisma prisma generate",
     "prisma:migrate:dev": "node -r dotenv/config node_modules/.bin/prisma migrate dev",
     "prisma:migrate:status": "node -r dotenv/config node_modules/.bin/prisma migrate status",
+    "prisma:migrate:diff": "node -r dotenv/config node_modules/.bin/prisma migrate diff",
     "prisma:migrate:deploy": "node -r dotenv/config node_modules/.bin/prisma migrate deploy",
     "prisma:format": "npx prisma format",
     "make": "make",
