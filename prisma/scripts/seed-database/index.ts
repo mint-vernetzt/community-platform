@@ -222,12 +222,17 @@ async function main(
   // TODO: Collect all silent errors in above functions and log them at the end of the script.
 }
 
-await main(
-  options.force,
-  options.numberOfImages,
-  options.numberOfDocuments,
-  options.numberOfEvents,
-  options.numberOfStandardEntities,
-  options.defaultPassword,
-  options.useRealNames /*, options.add, options.remove, options.edgeCases*/
-);
+try {
+  await main(
+    options.force,
+    options.numberOfImages,
+    options.numberOfDocuments,
+    options.numberOfEvents,
+    options.numberOfStandardEntities,
+    options.defaultPassword,
+    options.useRealNames /*, options.add, options.remove, options.edgeCases*/
+  );
+} catch (error) {
+  console.error("\n--- Seeding failed ---\n", error);
+  process.exit(1);
+}

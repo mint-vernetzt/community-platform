@@ -1,21 +1,23 @@
 import { spawn } from "node:child_process";
 
-export function executeCommand(command: string, options: string[]) {
-  return new Promise((resolve) => {
-    const runningCommand = spawn(command, options, {
-      stdio: "inherit",
-    });
-    runningCommand.on("data", (data) => {
-      console.log(data.toString());
-    });
-
-    runningCommand.on("close", (code) => {
-      console.log(
-        `\nRunning "${command} ${options.join(
-          " "
-        )}" exited with code ${code}.\n`
-      );
-      resolve(code);
+export function executeCommand(
+  command: string,
+  args: string[] = []
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: "inherit" });
+    child.on("error", reject); // spawn failed outright (e.g. command not found)
+    child.on("close", (code, signal) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(
+          new Error(
+            `Command failed: ${command} ${args.join(" ")} — ` +
+              (signal ? `terminated by signal ${signal}` : `exit code ${code}`)
+          )
+        );
+      }
     });
   });
 }
