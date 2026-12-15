@@ -33,3 +33,8 @@ CREATE EVENT TRIGGER ensure_rls
 ON ddl_command_end
 WHEN TAG IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
 EXECUTE FUNCTION rls_auto_enable();
+
+-- Supabase linter 0028/0029: a public SECURITY DEFINER function is exposed via PostgREST
+-- RPC and holds EXECUTE by default. This one is only ever fired by the event trigger, so
+-- revoke direct EXECUTE. (Event-trigger firing does NOT check EXECUTE, so auto-RLS still works.)
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
