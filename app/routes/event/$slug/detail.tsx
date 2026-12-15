@@ -613,7 +613,6 @@ export async function action(args: ActionFunctionArgs) {
       const result = await uploadBackgroundImage({
         request,
         formData,
-        authClient,
         slug: event.slug,
         locales: {
           ...locales.route.changeBackground,

@@ -132,7 +132,6 @@ export async function action(args: ActionFunctionArgs) {
 
   try {
     await uploadDocumentToEvent({
-      authClient,
       slug: params.slug,
       file: submission.value.file,
       data: {

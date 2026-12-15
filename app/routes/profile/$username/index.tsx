@@ -404,7 +404,6 @@ export async function action(args: ActionFunctionArgs) {
     const result = await uploadImage({
       request,
       formData,
-      authClient,
       username,
       locales,
     });

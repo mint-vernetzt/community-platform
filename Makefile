@@ -7,25 +7,22 @@ endif
 help:
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-project: prisma-migrate german-states-and-districts-dataset import-datasets create-buckets apply-bucket-rls ## Run prisma-migrate -> german-states-and-districts-dataset -> import-datasets -> create-buckets -> apply-bucket-rls
+prisma-migrate-dev: ## Dev: create & apply migrations (interactive, uses shadow DB)
+	npm run prisma:migrate:dev
 
-prisma-migrate: ## Migrate the prisma database
-	npm run prisma:migrate
+prisma-migrate-prod-check: ## Prod: status (info) -> diff (info)
+	-npm run prisma:migrate:status
+	-npm run prisma:migrate:diff
+
+prisma-migrate-prod-apply: ## Prod: deploy -> generate; aborts on real error
+	npm run prisma:migrate:deploy
+	npm run prisma:generate
 
 german-states-and-districts-dataset: ## Import german states and districts into the database as areas, states and districts (see prisma.schema for more details)
 	npx vite-node prisma/scripts/german-states-and-districts-dataset/load-german-states-and-districts.ts
 
 import-datasets: ## Import other static datasets (located in ./prisma/scripts/import-datasets/data/)
 	npx vite-node prisma/scripts/import-datasets/index.ts && npx vite-node prisma/scripts/add-slugs-to-areas/index.ts
-
-apply-create-profile-trigger: ## Applies the "create profile" trigger, which creates a public profile everytime a user is created on the auth.users table
-	npx vite-node prisma/scripts/apply-create-profile-trigger/index.ts
-
-create-buckets: ## Create supabase buckets
-	npx vite-node supabase/scripts/create-buckets/index.ts
-
-apply-bucket-rls: ## Applies the RLS policies for the supabase storage buckets
-	npx vite-node prisma/scripts/apply-bucket-rls/index.ts
 
 imgproxy: ## Start imgproxy
 	docker run --rm -p 8080:8080 --network supabase_default -e IMGPROXY_KEY -e IMGPROXY_SALT --name imgproxy -itd darthsim/imgproxy

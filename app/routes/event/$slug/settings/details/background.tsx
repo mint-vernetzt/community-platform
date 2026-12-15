@@ -180,7 +180,6 @@ export async function action(args: ActionFunctionArgs) {
     try {
       await changeEventBackground({
         slug,
-        authClient,
         data: submission.value,
       });
     } catch (error) {

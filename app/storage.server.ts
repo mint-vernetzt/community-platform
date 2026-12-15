@@ -10,6 +10,7 @@ import {
   MAX_UPLOAD_FILE_SIZE,
 } from "./storage.shared";
 import { createHashFromObject } from "./utils.server";
+import { createAdminAuthClient } from "./auth.server";
 
 export function generatePathName(hash: string, extension: string) {
   return `${hash.substring(0, 2)}/${hash.substring(
@@ -39,9 +40,8 @@ export async function parseMultipartFormData(request: Request) {
 export async function uploadFileToStorage(options: {
   file: File;
   bucket: string;
-  authClient: SupabaseClient;
 }) {
-  const { file, bucket, authClient } = options;
+  const { file, bucket } = options;
 
   const fileType = await fileTypeFromBlob(file);
   if (typeof fileType === "undefined") {
@@ -67,7 +67,10 @@ export async function uploadFileToStorage(options: {
     createHashFromObject(new Uint8Array(await file.arrayBuffer())),
     fileType.ext
   );
-  const { error: storageError } = await authClient.storage
+
+  const adminAuthClient = createAdminAuthClient();
+
+  const { error: storageError } = await adminAuthClient.storage
     .from(bucket)
     .upload(path, file.stream(), {
       upsert: true,

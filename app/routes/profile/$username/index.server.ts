@@ -1,6 +1,6 @@
 import { parseWithZod } from "@conform-to/zod/v4";
+import { type Event } from "@prisma/client";
 import { captureException } from "@sentry/node";
-import { type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
   createImageUploadSchema,
@@ -15,7 +15,6 @@ import { getIsParticipant } from "~/routes/event/$slug/utils.server";
 import { uploadFileToStorage } from "~/storage.server";
 import { FILE_FIELD_NAME } from "~/storage.shared";
 import { triggerEntityScore } from "~/utils.server";
-import { type Event } from "@prisma/client";
 
 export type ProfileDetailLocales = (typeof languageModuleMap)[ArrayElement<
   typeof SUPPORTED_COOKIE_LANGUAGES
@@ -409,17 +408,15 @@ export async function getProfileByUsername(username: string) {
 export async function uploadImage(options: {
   request: Request;
   formData: FormData;
-  authClient: SupabaseClient;
   username: string;
   locales: ProfileDetailLocales;
 }) {
-  const { request, formData, authClient, username, locales } = options;
+  const { request, formData, username, locales } = options;
   const submission = await parseWithZod(formData, {
     schema: createImageUploadSchema(locales).transform(async (data, ctx) => {
       const { file, bucket, uploadKey } = data;
       const { fileMetadataForDatabase, error } = await uploadFileToStorage({
         file,
-        authClient,
         bucket,
       });
       if (error !== null) {

@@ -42,7 +42,8 @@ async function main() {
     prompts.push({
       type: "confirm",
       name: "migrationsChanged",
-      message: "Changes on migrations found. Do you want to run migration?",
+      message:
+        "Changes on migrations found. Please run them manually for safety reasons.",
       default: true,
     });
   }
@@ -63,9 +64,6 @@ async function main() {
   const answers = await inquirer.prompt(prompts);
   if (answers.packagesChanged) {
     await executeCommand("npm", ["i"]);
-  }
-  if (answers.migrationsChanged) {
-    await executeCommand("make", ["prisma-migrate"]);
   }
   if (answers.datasetsChanged) {
     await executeCommand("make", ["import-datasets"]);

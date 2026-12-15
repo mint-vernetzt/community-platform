@@ -196,7 +196,6 @@ export async function action(args: ActionFunctionArgs) {
   if (intent === UPLOAD_DOCUMENT_INTENT_VALUE) {
     const result = await uploadFile({
       formData,
-      authClient,
       slug,
       locales,
     });
