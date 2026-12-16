@@ -3,10 +3,10 @@ import { createAuthClient, getSessionUser } from "~/auth.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { getRedirectPathOnProtectedProjectRoute } from "../utils.server";
 import { prismaClient } from "~/prisma.server";
-import JSZip from "jszip";
 import { detectLanguage } from "~/i18n.server";
 import { escapeFilenameSpecialChars } from "~/lib/string/escapeFilenameSpecialChars";
 import { languageModuleMap } from "~/locales/.server";
+import { getDownloadDocumentsResponse } from "~/storage.server";
 
 export async function loader(args: LoaderFunctionArgs) {
   const { request, params } = args;
@@ -32,12 +32,7 @@ export async function loader(args: LoaderFunctionArgs) {
     languageModuleMap[language]["project/$slug/settings/attachments/download"];
 
   const url = new URL(request.url);
-  const type = url.searchParams.get("type") as
-    | null
-    | "document"
-    | "image"
-    | "documents"
-    | "images";
+  const type = url.searchParams.get("type");
   const fileId = url.searchParams.get("id");
 
   invariantResponse(
@@ -91,63 +86,40 @@ export async function loader(args: LoaderFunctionArgs) {
         }
       );
 
-      const result = await authClient.storage
-        .from("documents")
-        .download(relation.document.path);
-
-      invariantResponse(result.error === null, locales.error.downloadFailed, {
-        status: 400,
-      });
-
-      const arrayBuffer = await result.data.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-
       const escapedFilename = escapeFilenameSpecialChars(
         relation.document.title || relation.document.filename
       );
 
-      return new Response(buffer, {
-        status: 200,
-        headers: {
-          "Content-Type": relation.document.mimeType,
-          "Content-Disposition": `attachment; filename="${escapedFilename}"`,
-        },
-      });
+      return getDownloadDocumentsResponse(
+        authClient,
+        [{ filename: escapedFilename, path: relation.document.path }],
+        undefined,
+        "documents"
+      );
     } else {
-      // TODO: no compression. maybe use different library
       const escapedProjectName = escapeFilenameSpecialChars(project.name);
       const filename = `${escapedProjectName} ${locales.zipSuffix.documents}`;
-      const zip = new JSZip();
-      let index = 0;
-      for (const relation of project.documents) {
-        const result = await authClient.storage
-          .from("documents")
-          .download(relation.document.path);
-        if (result.error === null) {
-          const arrayBuffer = await result.data.arrayBuffer();
-          if (
-            project.documents.some((otherRelation) => {
-              return (
-                relation.document.id !== otherRelation.document.id &&
-                relation.document.filename === otherRelation.document.filename
-              );
-            })
-          ) {
-            zip.file(`${index + 1}_${relation.document.filename}`, arrayBuffer);
-          } else {
-            zip.file(relation.document.filename, arrayBuffer);
-          }
-        }
-        index++;
-      }
-      const content = await zip.generateAsync({ type: "arraybuffer" });
-      return new Response(content, {
-        status: 200,
-        headers: {
-          "Content-Type": "application/zip",
-          "Content-Disposition": `attachment; filename="${filename}"`,
-        },
+      const documents = project.documents.map((relation, index) => {
+        const isDuplicateFilename = project.documents.some((otherRelation) => {
+          return (
+            relation.document.id !== otherRelation.document.id &&
+            relation.document.filename === otherRelation.document.filename
+          );
+        });
+        return {
+          filename: isDuplicateFilename
+            ? `${index + 1}_${relation.document.filename}`
+            : relation.document.filename,
+          path: relation.document.path,
+        };
       });
+
+      return getDownloadDocumentsResponse(
+        authClient,
+        documents,
+        filename,
+        "documents"
+      );
     }
   }
   if (type === "image" || type === "images") {
@@ -190,63 +162,40 @@ export async function loader(args: LoaderFunctionArgs) {
         }
       );
 
-      const result = await authClient.storage
-        .from("images")
-        .download(relation.image.path);
-
-      invariantResponse(result.error === null, locales.error.downloadFailed, {
-        status: 400,
-      });
-
-      const arrayBuffer = await result.data.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-
       const escapedFilename = escapeFilenameSpecialChars(
         relation.image.title || relation.image.filename
       );
 
-      return new Response(buffer, {
-        status: 200,
-        headers: {
-          "Content-Type": relation.image.mimeType,
-          "Content-Disposition": `attachment; filename="${escapedFilename}"`,
-        },
-      });
+      return getDownloadDocumentsResponse(
+        authClient,
+        [{ filename: escapedFilename, path: relation.image.path }],
+        undefined,
+        "images"
+      );
     } else {
-      // TODO: no compression. maybe use different library
       const escapedProjectName = escapeFilenameSpecialChars(project.name);
       const filename = `${escapedProjectName} ${locales.zipSuffix.images}`;
-      const zip = new JSZip();
-      let index = 0;
-      for (const relation of project.images) {
-        const result = await authClient.storage
-          .from("images")
-          .download(relation.image.path);
-        if (result.error === null) {
-          const arrayBuffer = await result.data.arrayBuffer();
-          if (
-            project.images.some((otherRelation) => {
-              return (
-                relation.image.id !== otherRelation.image.id &&
-                relation.image.filename === otherRelation.image.filename
-              );
-            })
-          ) {
-            zip.file(`${index + 1}_${relation.image.filename}`, arrayBuffer);
-          } else {
-            zip.file(relation.image.filename, arrayBuffer);
-          }
-        }
-        index++;
-      }
-      const content = await zip.generateAsync({ type: "arraybuffer" });
-      return new Response(content, {
-        status: 200,
-        headers: {
-          "Content-Type": "application/zip",
-          "Content-Disposition": `attachment; filename="${filename}"`,
-        },
+      const images = project.images.map((relation, index) => {
+        const isDuplicateFilename = project.images.some((otherRelation) => {
+          return (
+            relation.image.id !== otherRelation.image.id &&
+            relation.image.filename === otherRelation.image.filename
+          );
+        });
+        return {
+          filename: isDuplicateFilename
+            ? `${index + 1}_${relation.image.filename}`
+            : relation.image.filename,
+          path: relation.image.path,
+        };
       });
+
+      return getDownloadDocumentsResponse(
+        authClient,
+        images,
+        filename,
+        "images"
+      );
     }
   }
 
