@@ -332,3 +332,19 @@ export function generateValidationToken() {
   const token = randomBytes(32).toString("hex");
   return token;
 }
+
+export function resolveOnOrigin(
+  value: string | null | undefined,
+  base: string
+): URL | null {
+  if (typeof value !== "string" || value === "") {
+    return null;
+  }
+  try {
+    const baseUrl = new URL(base);
+    const resolved = new URL(value, baseUrl);
+    return resolved.origin === baseUrl.origin ? resolved : null;
+  } catch {
+    return null;
+  }
+}

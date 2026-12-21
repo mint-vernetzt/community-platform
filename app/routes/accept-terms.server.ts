@@ -7,6 +7,7 @@ import { prismaClient } from "~/prisma.server";
 import { type User } from "@supabase/supabase-js";
 import { invariantResponse } from "~/lib/utils/response";
 import { acceptTermsSchema } from "./accept-terms.shared";
+import { resolveOnOrigin } from "~/utils.server";
 
 type AcceptTermsLocales = (typeof languageModuleMap)[ArrayElement<
   typeof SUPPORTED_COOKIE_LANGUAGES
@@ -20,15 +21,12 @@ export async function acceptTerms(options: {
   const { formData, locales, sessionUser } = options;
   const submission = await parseWithZod(formData, {
     schema: acceptTermsSchema.transform(async (data, ctx) => {
-      if (
-        typeof data.redirectTo !== "undefined" &&
-        data.redirectTo.startsWith("/") === false &&
-        data.redirectTo.startsWith(process.env.COMMUNITY_BASE_URL) === false
-      ) {
-        invariantResponse(false, "Invalid redirect to", {
-          status: 400,
-        });
-      }
+      const safe = resolveOnOrigin(
+        data.redirectTo,
+        process.env.COMMUNITY_BASE_URL
+      );
+      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+
       if (data.termsAccepted === false) {
         ctx.addIssue({
           code: "custom",
