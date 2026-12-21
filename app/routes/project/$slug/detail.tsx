@@ -249,11 +249,6 @@ export async function loader(args: LoaderFunctionArgs) {
     }
   );
 
-  invariantResponse(
-    project.published || mode === "admin" || mode === "teamMember",
-    locales.route.error.invariant.projectNotPublished,
-    { status: 403 }
-  );
   if (
     project.published === false &&
     mode !== "admin" &&
