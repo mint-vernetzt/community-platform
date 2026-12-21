@@ -1,11 +1,18 @@
 import { type LoaderFunctionArgs } from "react-router";
-import { createAuthClient, getSessionUserOrThrow } from "~/auth.server";
+import {
+  createAuthClient,
+  getSessionUser,
+  getSessionUserOrThrow,
+} from "~/auth.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { prismaClient } from "~/prisma.server";
 import { detectLanguage } from "~/i18n.server";
 import { escapeFilenameSpecialChars } from "~/lib/string/escapeFilenameSpecialChars";
 import { languageModuleMap } from "~/locales/.server";
 import { getDownloadDocumentsResponse } from "~/storage.server";
+import { getParamValue } from "~/lib/utils/routes";
+import { deriveProjectMode } from "~/routes/project/utils.server";
+import { redirectWithAlert } from "~/alert.server";
 
 export async function loader(args: LoaderFunctionArgs) {
   const { request, params } = args;
@@ -22,6 +29,16 @@ export async function loader(args: LoaderFunctionArgs) {
   );
 
   const { authClient } = createAuthClient(request);
+  const sessionUser = await getSessionUser(authClient);
+  const slug = getParamValue(params, "slug");
+  invariantResponse(
+    slug !== undefined,
+    locales.error.invariant.invalidParameters,
+    {
+      status: 404,
+    }
+  );
+  const mode = await deriveProjectMode(sessionUser, slug);
 
   const url = new URL(request.url);
   const type = url.searchParams.get("type");
@@ -48,6 +65,7 @@ export async function loader(args: LoaderFunctionArgs) {
       },
       select: {
         name: true,
+        published: true,
         documents: {
           select: {
             document: {
@@ -71,6 +89,17 @@ export async function loader(args: LoaderFunctionArgs) {
         status: 404,
       }
     );
+
+    if (
+      project.published === false &&
+      mode !== "admin" &&
+      mode !== "teamMember"
+    ) {
+      return redirectWithAlert(sessionUser === null ? "/" : "/dashboard", {
+        message: locales.error.invariant.projectNotPublished,
+        level: "attention",
+      });
+    }
 
     if (type === "document") {
       const relation = project.documents.find((relation) => {
@@ -129,6 +158,7 @@ export async function loader(args: LoaderFunctionArgs) {
       },
       select: {
         name: true,
+        published: true,
         images: {
           select: {
             image: {
@@ -152,6 +182,17 @@ export async function loader(args: LoaderFunctionArgs) {
         status: 404,
       }
     );
+
+    if (
+      project.published === false &&
+      mode !== "admin" &&
+      mode !== "teamMember"
+    ) {
+      return redirectWithAlert(sessionUser === null ? "/" : "/dashboard", {
+        message: locales.error.invariant.projectNotPublished,
+        level: "attention",
+      });
+    }
 
     if (type === "image") {
       const relation = project.images.find((relation) => {
