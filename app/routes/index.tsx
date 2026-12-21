@@ -46,7 +46,7 @@ import { useIsSubmitting } from "~/lib/hooks/useIsSubmitting";
 import { insertParametersIntoLocale } from "~/lib/utils/i18n";
 import { invariantResponse } from "~/lib/utils/response";
 import { languageModuleMap } from "~/locales/.server";
-import { isBotRequest } from "~/utils.server";
+import { isBotRequest, resolveOnOrigin } from "~/utils.server";
 import { hasContent } from "~/utils.shared";
 import {
   getAboutSectionOrganization,
@@ -168,6 +168,11 @@ export const action = async (args: ActionFunctionArgs) => {
   }
 
   if (typeof submission.value.loginRedirect !== "undefined") {
+    const safe = resolveOnOrigin(
+      submission.value.loginRedirect,
+      process.env.COMMUNITY_BASE_URL
+    );
+    invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
     return redirect(submission.value.loginRedirect, {
       headers: submission.value.headers,
     });

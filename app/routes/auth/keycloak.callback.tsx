@@ -8,7 +8,11 @@ import {
 import { invariantResponse } from "~/lib/utils/response";
 import { languageModuleMap } from "~/locales/.server";
 import { prismaClient } from "~/prisma.server";
-import { generateValidSlug, isBotRequest } from "~/utils.server";
+import {
+  generateValidSlug,
+  isBotRequest,
+  resolveOnOrigin,
+} from "~/utils.server";
 import { createProfile, sendWelcomeMail } from "../register/utils.server";
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -46,6 +50,9 @@ export async function loader(args: LoaderFunctionArgs) {
   });
   const firstLogin = profile === null;
   const loginRedirect = urlSearchParams.get("login_redirect");
+  const safe = resolveOnOrigin(loginRedirect, process.env.COMMUNITY_BASE_URL);
+  invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+
   if (firstLogin) {
     const username = generateValidSlug(user.user_metadata.full_name);
     const fullNameParts = user.user_metadata.full_name.split(" ");

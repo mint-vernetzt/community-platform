@@ -7,6 +7,7 @@ import { createSetPasswordSchema } from "./set-password.shared";
 import { invariantResponse } from "~/lib/utils/response";
 import { z } from "zod";
 import { createAdminAuthClient } from "~/auth.server";
+import { resolveOnOrigin } from "~/utils.server";
 
 export type SetPasswordLocales = (typeof languageModuleMap)[ArrayElement<
   typeof SUPPORTED_COOKIE_LANGUAGES
@@ -20,15 +21,12 @@ export async function setNewPassword(options: {
   const { formData, locales, sessionUser } = options;
   const submission = await parseWithZod(formData, {
     schema: createSetPasswordSchema(locales).transform(async (data, ctx) => {
-      if (
-        typeof data.loginRedirect !== "undefined" &&
-        data.loginRedirect.startsWith("/") === false &&
-        data.loginRedirect.startsWith(process.env.COMMUNITY_BASE_URL) === false
-      ) {
-        invariantResponse(false, "Invalid login redirect", {
-          status: 400,
-        });
-      }
+      const safe = resolveOnOrigin(
+        data.loginRedirect,
+        process.env.COMMUNITY_BASE_URL
+      );
+      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+
       if (data.password !== data.confirmPassword) {
         ctx.addIssue({
           code: "custom",

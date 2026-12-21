@@ -5,7 +5,7 @@ import { type ArrayElement } from "~/lib/utils/types";
 import { type languageModuleMap } from "~/locales/.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { z } from "zod";
-import { generateUsername } from "~/utils.server";
+import { generateUsername, resolveOnOrigin } from "~/utils.server";
 import { signUp } from "~/auth.server";
 import { createRegisterSchema } from "./index.shared";
 
@@ -21,15 +21,12 @@ export async function register(options: {
   const { formData, locales, authClient } = options;
   const submission = await parseWithZod(formData, {
     schema: createRegisterSchema(locales).transform(async (data, ctx) => {
-      if (
-        typeof data.loginRedirect !== "undefined" &&
-        data.loginRedirect.startsWith("/") === false &&
-        data.loginRedirect.startsWith(process.env.COMMUNITY_BASE_URL) === false
-      ) {
-        invariantResponse(false, "Invalid login redirect", {
-          status: 400,
-        });
-      }
+      const safe = resolveOnOrigin(
+        data.loginRedirect,
+        process.env.COMMUNITY_BASE_URL
+      );
+      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+
       if (data.termsAccepted === false) {
         ctx.addIssue({
           code: "custom",
@@ -38,6 +35,7 @@ export async function register(options: {
         });
         return z.NEVER;
       }
+
       const username = `${generateUsername(data.firstName, data.lastName)}`;
       const { error } = await signUp(
         authClient,
