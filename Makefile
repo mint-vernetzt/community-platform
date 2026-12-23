@@ -24,12 +24,6 @@ german-states-and-districts-dataset: ## Import german states and districts into 
 import-datasets: ## Import other static datasets (located in ./prisma/scripts/import-datasets/data/)
 	npx vite-node prisma/scripts/import-datasets/index.ts && npx vite-node prisma/scripts/add-slugs-to-areas/index.ts
 
-imgproxy: ## Start imgproxy
-	docker run --rm -p 8080:8080 --network supabase_default -e IMGPROXY_KEY -e IMGPROXY_SALT --name imgproxy -itd darthsim/imgproxy
-	
-imgproxy_stop: ## Stop imgproxy
-	docker stop `docker ps --format "{{.ID}}" --filter name=imgproxy`
-
 update-score: ## Update score of profiles and organizations
 	npx vite-node prisma/scripts/update-score/index.ts
 
