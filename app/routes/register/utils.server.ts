@@ -1,5 +1,4 @@
 import { type Profile } from "@prisma/client";
-import type { User } from "@supabase/supabase-js";
 import { insertParametersIntoLocale } from "~/lib/utils/i18n";
 import {
   getCompiledMailTemplate,
@@ -8,47 +7,43 @@ import {
 } from "~/mailer.server";
 import { prismaClient } from "~/prisma.server";
 
-export async function createProfile(user: User) {
-  if (
-    user.email !== undefined &&
-    typeof user.user_metadata.username === "string" &&
-    typeof user.user_metadata.firstName === "string" &&
-    typeof user.user_metadata.lastName === "string" &&
-    // This caused an error on prod and stage. On stage and prod academicTitle is undefined if not set.
-    // (typeof user.user_metadata.academicTitle === "string" ||
-    //   user.user_metadata.academicTitle === null) &&
-    typeof user.user_metadata.termsAccepted === "boolean"
-  ) {
-    const initialProfile = {
-      id: user.id,
-      email: user.email,
-      username: user.user_metadata.username,
-      firstName: user.user_metadata.firstName,
-      lastName: user.user_metadata.lastName,
-      academicTitle: user.user_metadata.academicTitle || null, // Set to null if not set
-      termsAccepted: user.user_metadata.termsAccepted,
-    };
-    // Creates the profile and its corrsponding profileVisibility with default values defined in prisma.schema
-    const profile = await prismaClient.profile.create({
-      select: {
-        id: true,
-        username: true,
-        firstName: true,
-        email: true,
+export async function createProfile(user: {
+  id: string;
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  academicTitle?: string | null;
+  termsAccepted: boolean;
+}) {
+  const initialProfile = {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    academicTitle: user.academicTitle || null, // Set to null if not set
+    termsAccepted: user.termsAccepted,
+  };
+  // Creates the profile and its corrsponding profileVisibility with default values defined in prisma.schema
+  const profile = await prismaClient.profile.create({
+    select: {
+      id: true,
+      username: true,
+      firstName: true,
+      email: true,
+    },
+    data: {
+      profileVisibility: {
+        create: {},
       },
-      data: {
-        profileVisibility: {
-          create: {},
-        },
-        notificationSettings: {
-          create: {},
-        },
-        ...initialProfile,
+      notificationSettings: {
+        create: {},
       },
-    });
-    return profile;
-  }
-  return null;
+      ...initialProfile,
+    },
+  });
+  return profile;
 }
 
 export async function sendWelcomeMail(options: {

@@ -14,6 +14,7 @@ import {
   resolveOnOrigin,
 } from "~/utils.server";
 import { createProfile, sendWelcomeMail } from "../register/utils.server";
+import { safeParse, z } from "zod/v4";
 
 export async function loader(args: LoaderFunctionArgs) {
   const { request } = args;
@@ -54,20 +55,45 @@ export async function loader(args: LoaderFunctionArgs) {
   invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
 
   if (firstLogin) {
-    const username = generateValidSlug(user.user_metadata.full_name);
-    const fullNameParts = user.user_metadata.full_name.split(" ");
-    // combine all parts except the last one to get the first name
-    const firstName = fullNameParts.slice(0, -1).join(" ");
-    // use the last part as last name
-    const lastName = fullNameParts[fullNameParts.length - 1];
+    const parsedMetaData = safeParse(
+      z
+        .object({
+          full_name: z.string(),
+        })
+        .transform((data) => {
+          const username = generateValidSlug(data.full_name);
+          const fullNameParts = data.full_name.split(" ");
+          // combine all parts except the last one to get the first name
+          const firstName = fullNameParts.slice(0, -1).join(" ");
+          // use the last part as last name
+          const lastName = fullNameParts[fullNameParts.length - 1];
 
-    // enhance user metadata to pass to createProfile condition
-    user.user_metadata.username = username;
-    user.user_metadata.firstName = firstName;
-    user.user_metadata.lastName = lastName;
-    user.user_metadata.termsAccepted = false;
+          return {
+            username,
+            firstName,
+            lastName,
+            termsAccepted: false,
+          };
+        }),
+      user.user_metadata
+    );
+    invariantResponse(parsedMetaData.success, "Invalid user metadata", {
+      status: 400,
+    });
+    const email = user.email?.toLowerCase();
+    invariantResponse(
+      typeof email === "string",
+      "Invalid user metadata: email is required",
+      {
+        status: 400,
+      }
+    );
 
-    const profile = await createProfile(user);
+    const profile = await createProfile({
+      ...parsedMetaData.data,
+      id: user.id,
+      email: email,
+    });
     invariantResponse(
       profile !== null,
       "Did not provide necessary user meta data to create a corresponding profile after sign up.",

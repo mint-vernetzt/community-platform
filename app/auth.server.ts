@@ -96,7 +96,7 @@ export const signUp = async (
   password: string,
   metaData: Pick<
     Profile,
-    "username" | "firstName" | "lastName" | "academicTitle" | "termsAccepted"
+    "firstName" | "lastName" | "academicTitle" | "termsAccepted"
   >,
   emailRedirectTo?: string
 ) => {

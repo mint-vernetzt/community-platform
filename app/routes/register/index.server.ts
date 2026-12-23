@@ -5,7 +5,7 @@ import { type ArrayElement } from "~/lib/utils/types";
 import { type languageModuleMap } from "~/locales/.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { z } from "zod";
-import { generateUsername, resolveOnOrigin } from "~/utils.server";
+import { resolveOnOrigin } from "~/utils.server";
 import { signUp } from "~/auth.server";
 import { createRegisterSchema } from "./index.shared";
 
@@ -36,7 +36,6 @@ export async function register(options: {
         return z.NEVER;
       }
 
-      const username = `${generateUsername(data.firstName, data.lastName)}`;
       const { error } = await signUp(
         authClient,
         data.email,
@@ -44,7 +43,6 @@ export async function register(options: {
         {
           firstName: data.firstName,
           lastName: data.lastName,
-          username,
           academicTitle:
             data.academicTitle === locales.form.title.options.none
               ? null
