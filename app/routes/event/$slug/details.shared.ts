@@ -93,12 +93,12 @@ export const createRegisterSchema = (locales: {
       }),
     firstName: z
       .string({
-        message: locales.validation.firstName,
+        error: locales.validation.firstName,
       })
       .trim(),
     lastName: z
       .string({
-        message: locales.validation.lastName,
+        error: locales.validation.lastName,
       })
       .trim(),
     organizationName: z.string().trim().optional(),

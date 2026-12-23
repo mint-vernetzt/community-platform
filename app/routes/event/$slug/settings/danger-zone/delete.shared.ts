@@ -14,7 +14,7 @@ export function createDeleteSchema(options: {
 
   const schema = z.object({
     name: z.enum([name], {
-      message: locales.validation.errors.eventNameMismatch,
+      error: locales.validation.errors.eventNameMismatch,
     }),
   });
   return schema;

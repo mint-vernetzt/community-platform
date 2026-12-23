@@ -158,6 +158,7 @@ function MyProjects() {
           return value > 0;
         }
       ) || ["admin", 0];
+      // oxlint-disable-next-line
       setProjects(firstProject[0]);
     }
     // This eslint error is intentional to make the tab changes work

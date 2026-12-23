@@ -26,8 +26,6 @@ jobs:
             export NVM_DIR=~/.nvm
             source ~/.nvm/nvm.sh
             nvm use
-            rm -rf node_modules
-            npm cache clean --force
-            npm install
+            npm ci
             npm run build
             pm2 restart community-platform

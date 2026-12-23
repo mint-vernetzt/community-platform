@@ -39,12 +39,12 @@ export const changePasswordSchema = (locales: {
   return z.object({
     password: z
       .string({
-        message: locales.validation.password.required,
+        error: locales.validation.password.required,
       })
       .min(8, locales.validation.password.min),
     confirmPassword: z
       .string({
-        message: locales.validation.confirmPassword.required,
+        error: locales.validation.confirmPassword.required,
       })
       .min(8, locales.validation.confirmPassword.min),
   });

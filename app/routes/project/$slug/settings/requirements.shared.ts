@@ -29,7 +29,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.timeframe.length,
             { max: TIMEFRAME_MAX_LENGTH }
           ),
@@ -69,7 +69,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.jobFillings.length,
             { max: JOB_FILLINGS_MAX_LENGTH }
           ),
@@ -109,7 +109,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.furtherJobFillings.length,
             { max: FURTHER_JOB_FILLINGS_MAX_LENGTH }
           ),
@@ -166,7 +166,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.furtherFinancings.length,
             { max: FURTHER_FINANCINGS_MAX_LENGTH }
           ),
@@ -206,7 +206,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.technicalRequirements.length,
             { max: TECHNICAL_REQUIREMENTS_MAX_LENGTH }
           ),
@@ -246,7 +246,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.furtherTechnicalRequirements.length,
             { max: FURTHER_TECHNICAL_REQUIREMENTS_MAX_LENGTH }
           ),
@@ -286,7 +286,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.roomSituation.length,
             { max: ROOM_SITUATION_MAX_LENGTH }
           ),
@@ -326,7 +326,7 @@ export const createRequirementsSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.furtherRoomSituation.length,
             { max: FURTHER_ROOM_SITUATION_MAX_LENGTH }
           ),

@@ -16,7 +16,7 @@ export function createSearchAdminsSchema(locales: {
     [SEARCH_ADMINS_SEARCH_PARAM]: z
       .string()
       .trim()
-      .min(3, { message: locales.validation.min })
+      .min(3, { error: locales.validation.min })
       .optional(),
   });
 }
@@ -36,7 +36,7 @@ export function createSearchTeamMembersSchema(locales: {
     [SEARCH_TEAM_MEMBERS_SEARCH_PARAM]: z
       .string()
       .trim()
-      .min(3, { message: locales.validation.min })
+      .min(3, { error: locales.validation.min })
       .optional(),
   });
 }

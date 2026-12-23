@@ -25,7 +25,7 @@ export const searchProfilesSchema = (locales: {
     [SearchProfiles]: z
       .string()
       .trim()
-      .min(3, { message: locales.searchProfilesSchema.validation.min })
+      .min(3, { error: locales.searchProfilesSchema.validation.min })
       .optional(),
   });
 };
@@ -41,7 +41,7 @@ export const searchOrganizationsSchema = (
     [SearchOrganizations]: z
       .string()
       .trim()
-      .min(3, { message: locales.searchOrganizationsSchema.validation.min })
+      .min(3, { error: locales.searchOrganizationsSchema.validation.min })
       .optional(),
   });
 };
@@ -53,7 +53,7 @@ export const searchNetworksSchema = (
     [SearchNetworks]: z
       .string()
       .trim()
-      .min(3, { message: locales.searchOrganizationsSchema.validation.min })
+      .min(3, { error: locales.searchOrganizationsSchema.validation.min })
       .optional(),
   });
 };
@@ -65,7 +65,7 @@ export const searchNetworkMembersSchema = (
     [SearchNetworkMembers]: z
       .string()
       .trim()
-      .min(3, { message: locales.searchOrganizationsSchema.validation.min })
+      .min(3, { error: locales.searchOrganizationsSchema.validation.min })
       .optional(),
   });
 };

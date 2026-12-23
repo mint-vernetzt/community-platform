@@ -17,7 +17,7 @@ function createSingleSchema(options: {
 
   return z.object({
     name: z.string(locales.nameRequired).trim().min(NAME_MIN_LENGTH, {
-      message: locales.nameMinLength,
+      error: locales.nameMinLength,
     }),
     startDate: z.date(locales.startDateRequired),
     startTime: z.string(locales.startTimeRequired),
@@ -37,7 +37,7 @@ function createMultiSchema(options: {
 
   return z.object({
     name: z.string(locales.nameRequired).trim().min(NAME_MIN_LENGTH, {
-      message: locales.nameMinLength,
+      error: locales.nameMinLength,
     }),
     startDate: z.date(locales.startDateRequired),
     endDate: z.date(locales.endDateRequired),
@@ -117,13 +117,13 @@ export function createEventCreationSchema(options: {
           context.addIssue({
             path: ["startDate"],
             code: "custom",
-            message: locales.startDateInPast,
+            error: locales.startDateInPast,
           });
         } else {
           context.addIssue({
             path: ["startTime"],
             code: "custom",
-            message: locales.startTimeInPast,
+            error: locales.startTimeInPast,
           });
         }
         return z.NEVER;
@@ -133,7 +133,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["endTime"],
           code: "custom",
-          message: locales.endTimeInPast,
+          error: locales.endTimeInPast,
         });
         return z.NEVER;
       }
@@ -142,7 +142,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["endTime"],
           code: "custom",
-          message: locales.endTimeBeforeStartTime,
+          error: locales.endTimeBeforeStartTime,
         });
         return z.NEVER;
       }
@@ -156,13 +156,13 @@ export function createEventCreationSchema(options: {
             context.addIssue({
               path: ["startDate"],
               code: "custom",
-              message: locales.eventNotInParentEventBoundaries,
+              error: locales.eventNotInParentEventBoundaries,
             });
           } else {
             context.addIssue({
               path: ["startTime"],
               code: "custom",
-              message: locales.eventNotInParentEventBoundaries,
+              error: locales.eventNotInParentEventBoundaries,
             });
           }
           return z.NEVER;
@@ -171,7 +171,7 @@ export function createEventCreationSchema(options: {
           context.addIssue({
             path: ["endTime"],
             code: "custom",
-            message: locales.eventNotInParentEventBoundaries,
+            error: locales.eventNotInParentEventBoundaries,
           });
           return z.NEVER;
         }
@@ -199,7 +199,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["endDate"],
           code: "custom",
-          message: locales.multiDaySameDay,
+          error: locales.multiDaySameDay,
         });
         return z.NEVER;
       }
@@ -215,7 +215,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["startDate"],
           code: "custom",
-          message: locales.startDateInPast,
+          error: locales.startDateInPast,
         });
         return z.NEVER;
       }
@@ -224,7 +224,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["endDate"],
           code: "custom",
-          message: locales.endDateInPast,
+          error: locales.endDateInPast,
         });
         return z.NEVER;
       }
@@ -233,7 +233,7 @@ export function createEventCreationSchema(options: {
         context.addIssue({
           path: ["endDate"],
           code: "custom",
-          message: locales.endDateBeforeStartDate,
+          error: locales.endDateBeforeStartDate,
         });
         return z.NEVER;
       }
@@ -246,7 +246,7 @@ export function createEventCreationSchema(options: {
           context.addIssue({
             path: ["startDate"],
             code: "custom",
-            message: locales.eventNotInParentEventBoundaries,
+            error: locales.eventNotInParentEventBoundaries,
           });
           return z.NEVER;
         }
@@ -254,7 +254,7 @@ export function createEventCreationSchema(options: {
           context.addIssue({
             path: ["endDate"],
             code: "custom",
-            message: locales.eventNotInParentEventBoundaries,
+            error: locales.eventNotInParentEventBoundaries,
           });
           return z.NEVER;
         }
