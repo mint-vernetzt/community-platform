@@ -15,8 +15,8 @@ import {
 import { invariantResponse } from "./lib/utils/response";
 import { prismaClient } from "./prisma.server";
 
-// TODO: use session names based on environment (e.g. sb2-dev, sb2-prod)
-const SESSION_NAME = "sb2";
+const SESSION_NAME =
+  process.env.NODE_ENV === "production" ? "__Host-sb2" : "sb2";
 
 export const createAuthClient = (request: Request) => {
   const headers = new Headers();
