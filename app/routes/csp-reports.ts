@@ -30,7 +30,9 @@ export async function action({ request }: ActionFunctionArgs) {
   if (request.body === null) {
     return new Response(null, { status: 400 });
   }
-  if (Number(request.headers.get("content-length")) > MAX_REPORT_BYTES) {
+  const contentLength = request.headers.get("content-length");
+  const castContentLength = Number(contentLength);
+  if (isNaN(castContentLength) || castContentLength > MAX_REPORT_BYTES) {
     return new Response(null, { status: 413 });
   }
 
