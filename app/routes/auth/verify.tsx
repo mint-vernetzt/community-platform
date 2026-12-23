@@ -79,20 +79,18 @@ export async function action({ request }: ActionFunctionArgs) {
       }),
       user.user_metadata
     );
-    invariantResponse(parsedMetaData.success, "Invalid user metadata", {
-      status: 400,
-    });
-    const email = user.email?.toLowerCase();
     invariantResponse(
-      typeof email === "string",
-      "Invalid user metadata: email is required",
-      { status: 400 }
+      parsedMetaData.success && typeof user.email === "string",
+      "Invalid user metadata",
+      {
+        status: 400,
+      }
     );
 
     const profile = await createProfile({
       ...parsedMetaData.data,
       id: user.id,
-      email,
+      email: user.email,
       username: generateUsername(
         parsedMetaData.data.firstName,
         parsedMetaData.data.lastName

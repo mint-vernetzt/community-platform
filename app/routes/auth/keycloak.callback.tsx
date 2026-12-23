@@ -79,13 +79,9 @@ export async function loader(args: LoaderFunctionArgs) {
         }),
       user.user_metadata
     );
-    invariantResponse(parsedMetaData.success, "Invalid user metadata", {
-      status: 400,
-    });
-    const email = user.email?.toLowerCase();
     invariantResponse(
-      typeof email === "string",
-      "Invalid user metadata: email is required",
+      parsedMetaData.success && typeof user.email === "string",
+      "Invalid user metadata",
       {
         status: 400,
       }
@@ -94,7 +90,7 @@ export async function loader(args: LoaderFunctionArgs) {
     const profile = await createProfile({
       ...parsedMetaData.data,
       id: user.id,
-      email: email,
+      email: user.email,
     });
     invariantResponse(
       profile !== null,
