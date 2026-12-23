@@ -46,15 +46,7 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:54322/postgres"
 
 ### 3. Start local imgproxy
 
-A local [imgproxy](https://imgproxy.net/) instance is required for most of the graphics contained in the project. The easiest way to put this into operation is via `make`:
-
-```shell
-# Start imgproxy
-make imgproxy
-
-# Stop imgproxy
-make imgproxy_stop
-```
+A local [imgproxy](https://imgproxy.net/) instance is required for most of the graphics contained in the project. You can find it in our [imgproxy repository](https://github.com/mint-vernetzt/imgproxy).
 
 ### 4. Seed database
 
