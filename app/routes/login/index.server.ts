@@ -35,11 +35,13 @@ export async function login(options: {
   const { formData, locales, request, authClient } = options;
   const submission = await parseWithZod(formData, {
     schema: createLoginSchema(locales).transform(async (data, ctx) => {
-      const safe = resolveOnOrigin(
-        data.loginRedirect,
-        process.env.COMMUNITY_BASE_URL
-      );
-      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      if (typeof data.loginRedirect === "string") {
+        const safe = resolveOnOrigin(
+          data.loginRedirect,
+          process.env.COMMUNITY_BASE_URL
+        );
+        invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      }
 
       const { error, headers } = await signIn(
         request,

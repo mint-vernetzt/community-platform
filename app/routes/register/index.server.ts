@@ -21,11 +21,13 @@ export async function register(options: {
   const { formData, locales, authClient } = options;
   const submission = await parseWithZod(formData, {
     schema: createRegisterSchema(locales).transform(async (data, ctx) => {
-      const safe = resolveOnOrigin(
-        data.loginRedirect,
-        process.env.COMMUNITY_BASE_URL
-      );
-      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      if (typeof data.loginRedirect === "string") {
+        const safe = resolveOnOrigin(
+          data.loginRedirect,
+          process.env.COMMUNITY_BASE_URL
+        );
+        invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      }
 
       if (data.termsAccepted === false) {
         ctx.addIssue({

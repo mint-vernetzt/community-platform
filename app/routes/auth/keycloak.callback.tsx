@@ -51,8 +51,10 @@ export async function loader(args: LoaderFunctionArgs) {
   });
   const firstLogin = profile === null;
   const loginRedirect = urlSearchParams.get("login_redirect");
-  const safe = resolveOnOrigin(loginRedirect, process.env.COMMUNITY_BASE_URL);
-  invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+  if (typeof loginRedirect === "string") {
+    const safe = resolveOnOrigin(loginRedirect, process.env.COMMUNITY_BASE_URL);
+    invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+  }
 
   if (firstLogin) {
     const parsedMetaData = safeParse(
