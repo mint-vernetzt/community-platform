@@ -21,11 +21,13 @@ export async function acceptTerms(options: {
   const { formData, locales, sessionUser } = options;
   const submission = await parseWithZod(formData, {
     schema: acceptTermsSchema.transform(async (data, ctx) => {
-      const safe = resolveOnOrigin(
-        data.redirectTo,
-        process.env.COMMUNITY_BASE_URL
-      );
-      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      if (typeof data.redirectTo === "string") {
+        const safe = resolveOnOrigin(
+          data.redirectTo,
+          process.env.COMMUNITY_BASE_URL
+        );
+        invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      }
 
       if (data.termsAccepted === false) {
         ctx.addIssue({

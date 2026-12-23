@@ -5,7 +5,7 @@ import { type ArrayElement } from "~/lib/utils/types";
 import { type languageModuleMap } from "~/locales/.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { z } from "zod";
-import { generateUsername, resolveOnOrigin } from "~/utils.server";
+import { resolveOnOrigin } from "~/utils.server";
 import { signUp } from "~/auth.server";
 import { createRegisterSchema } from "./index.shared";
 
@@ -21,11 +21,13 @@ export async function register(options: {
   const { formData, locales, authClient } = options;
   const submission = await parseWithZod(formData, {
     schema: createRegisterSchema(locales).transform(async (data, ctx) => {
-      const safe = resolveOnOrigin(
-        data.loginRedirect,
-        process.env.COMMUNITY_BASE_URL
-      );
-      invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      if (typeof data.loginRedirect === "string") {
+        const safe = resolveOnOrigin(
+          data.loginRedirect,
+          process.env.COMMUNITY_BASE_URL
+        );
+        invariantResponse(safe !== null, "Invalid redirect", { status: 400 });
+      }
 
       if (data.termsAccepted === false) {
         ctx.addIssue({
@@ -36,7 +38,6 @@ export async function register(options: {
         return z.NEVER;
       }
 
-      const username = `${generateUsername(data.firstName, data.lastName)}`;
       const { error } = await signUp(
         authClient,
         data.email,
@@ -44,7 +45,6 @@ export async function register(options: {
         {
           firstName: data.firstName,
           lastName: data.lastName,
-          username,
           academicTitle:
             data.academicTitle === locales.form.title.options.none
               ? null

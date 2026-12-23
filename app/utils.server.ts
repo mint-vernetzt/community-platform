@@ -135,7 +135,7 @@ export function generateValidSlug(
     .replace(/[\s]/g, "")
     .trim();
 
-  return hashFunction(slug);
+  return encodeURIComponent(hashFunction(slug));
 }
 
 const allowedTags = [

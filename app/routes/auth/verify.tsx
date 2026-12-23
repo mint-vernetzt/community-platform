@@ -4,10 +4,11 @@ import { redirect, type ActionFunctionArgs } from "react-router";
 import { createAuthClient, resetInactivityReminderState } from "~/auth.server";
 import { invariantResponse } from "~/lib/utils/response";
 import { languageModuleMap } from "~/locales/.server";
-import { isBotRequest } from "~/utils.server";
+import { generateUsername, isBotRequest } from "~/utils.server";
 import { createProfile, sendWelcomeMail } from "../register/utils.server";
 import { getNumberOfGuestsByEmail } from "./verify.server";
 import { checkHoneypot } from "~/honeypot.server";
+import { safeParse, z } from "zod/v4";
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
@@ -69,12 +70,32 @@ export async function action({ request }: ActionFunctionArgs) {
   );
   const user = data.user;
   if (type === "signup") {
-    const profile = await createProfile(user);
-    invariantResponse(
-      profile !== null,
-      "Did not provide necessary user meta data to create a corresponding profile after sign up.",
-      { status: 400 }
+    const parsedMetaData = safeParse(
+      z.object({
+        firstName: z.string(),
+        lastName: z.string(),
+        academicTitle: z.string().optional(),
+        termsAccepted: z.boolean(),
+      }),
+      user.user_metadata
     );
+    invariantResponse(
+      parsedMetaData.success && typeof user.email === "string",
+      "Invalid user metadata",
+      {
+        status: 400,
+      }
+    );
+
+    const profile = await createProfile({
+      ...parsedMetaData.data,
+      id: user.id,
+      email: user.email,
+      username: generateUsername(
+        parsedMetaData.data.firstName,
+        parsedMetaData.data.lastName
+      ),
+    });
     sendWelcomeMail({
       profile,
       locales: {
