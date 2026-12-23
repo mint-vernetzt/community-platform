@@ -41,10 +41,7 @@ export default defineConfig({
             },
           },
           sourcemaps: {
-            filesToDeleteAfterUpload: [
-              "./build/**/*.map",
-              ".server-build/**/*.map",
-            ],
+            delete: true,
           },
         })
       : undefined,

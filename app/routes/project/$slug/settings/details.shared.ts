@@ -76,7 +76,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.idea.message,
             { max: IDEA_MAX_LENGTH }
           ),
@@ -116,7 +116,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.goals.message,
             { max: GOALS_MAX_LENGTH }
           ),
@@ -156,7 +156,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.implementation.message,
             { max: IMPLEMENTATION_MAX_LENGTH }
           ),
@@ -196,7 +196,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.furtherDescription.message,
             { max: FURTHER_DESCRIPTION_MAX_LENGTH }
           ),
@@ -236,7 +236,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.targeting.message,
             { max: TARGETING_MAX_LENGTH }
           ),
@@ -276,7 +276,7 @@ export const createDetailSchema = (locales: ProjectDetailsSettingsLocales) =>
           );
         },
         {
-          message: insertParametersIntoLocale(
+          error: insertParametersIntoLocale(
             locales.route.validation.hints.message,
             { max: HINTS_MAX_LENGTH }
           ),

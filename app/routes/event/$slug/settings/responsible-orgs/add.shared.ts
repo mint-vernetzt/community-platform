@@ -17,7 +17,7 @@ export function createSearchOwnOrganizationsSchema(locales: {
     [SEARCH_OWN_ORGANIZATIONS_SEARCH_PARAM]: z
       .string()
       .trim()
-      .min(3, { message: locales.validation.min })
+      .min(3, { error: locales.validation.min })
       .optional(),
   });
 }
@@ -37,7 +37,7 @@ export function createSearchOrganizationsSchema(locales: {
     [SEARCH_ORGANIZATIONS_SEARCH_PARAM]: z
       .string()
       .trim()
-      .min(3, { message: locales.validation.min })
+      .min(3, { error: locales.validation.min })
       .optional(),
   });
 }

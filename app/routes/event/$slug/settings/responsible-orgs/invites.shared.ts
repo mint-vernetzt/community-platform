@@ -13,7 +13,7 @@ export function createSearchInvitedOrganizationsSchema(locales: {
     [INVITED_ORGANIZATIONS_SEARCH_PARAM]: z
       .string()
       .trim()
-      .min(3, { message: locales.validation.min })
+      .min(3, { error: locales.validation.min })
       .optional(),
   });
 }

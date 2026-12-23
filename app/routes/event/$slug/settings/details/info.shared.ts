@@ -15,7 +15,7 @@ export function createEventDetailsSchema(locales: {
 }) {
   const schema = z.object({
     name: z.string(locales.nameRequired).trim().min(NAME_MIN_LENGTH, {
-      message: locales.nameMinLength,
+      error: locales.nameMinLength,
     }),
     types: z.array(z.uuid().trim()),
     subline: z
@@ -41,7 +41,7 @@ export function createEventDetailsSchema(locales: {
           );
         },
         {
-          message: insertParametersIntoLocale(locales.descriptionMaxLength, {
+          error: insertParametersIntoLocale(locales.descriptionMaxLength, {
             max: DESCRIPTION_MAX_LENGTH,
           }),
         }

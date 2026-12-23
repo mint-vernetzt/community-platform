@@ -61,7 +61,7 @@ export const createWebsiteSchema = (locales: WebAndSocialLocales) =>
       // Escape in following regex -> See: https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern#overview
       /^(https:\/\/)(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,9}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)/gi,
       {
-        message: locales.schemas.validation.website.regex,
+        error: locales.schemas.validation.website.regex,
       }
     )
     .optional()
@@ -77,7 +77,7 @@ export const createFacebookSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?facebook.com\/.+$|^$/, {
-      message: locales.schemas.validation.facebook.regex,
+      error: locales.schemas.validation.facebook.regex,
     })
     .optional()
     .transform((value) => {
@@ -92,7 +92,7 @@ export const createLinkedinSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?linkedin.com\/.+$|^$/, {
-      message: locales.schemas.validation.linkedin.regex,
+      error: locales.schemas.validation.linkedin.regex,
     })
     .optional()
     .transform((value) => {
@@ -107,7 +107,7 @@ export const createXingSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?xing.com\/.+$|^$/, {
-      message: locales.schemas.validation.xing.regex,
+      error: locales.schemas.validation.xing.regex,
     })
     .optional()
     .transform((value) => {
@@ -122,7 +122,7 @@ export const createTwitterSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?(twitter|x).com\/.+$|^$/, {
-      message: locales.schemas.validation.twitter.regex,
+      error: locales.schemas.validation.twitter.regex,
     })
     .optional()
     .transform((value) => {
@@ -140,7 +140,7 @@ export const createTiktokSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?tiktok.com\/.+$|^$/, {
-      message: locales.schemas.validation.tiktok.regex,
+      error: locales.schemas.validation.tiktok.regex,
     })
     .optional()
     .transform((value) => {
@@ -155,7 +155,7 @@ export const createInstagramSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?instagram.com\/.+$|^$/, {
-      message: locales.schemas.validation.instagram.regex,
+      error: locales.schemas.validation.instagram.regex,
     })
     .optional()
     .transform((value) => {
@@ -170,7 +170,7 @@ export const createYoutubeSchema = (locales: WebAndSocialLocales) =>
     .string()
     .trim()
     .regex(/^(https:\/\/)([a-z0-9]+\.)?youtube.com\/.+$|^$/, {
-      message: locales.schemas.validation.youtube.regex,
+      error: locales.schemas.validation.youtube.regex,
     })
     .optional()
     .transform((value) => {
@@ -245,7 +245,7 @@ export const createYoutubeEmbedSchema = (
         .regex(
           /^(?:https?:\/\/)?(?:[a-z0-9]+\.)?(?:youtube(?:-nocookie)?\.com\/(?:embed\/)).+$/,
           {
-            message: locales.schemas.validation.youtubeEmbed.regex,
+            error: locales.schemas.validation.youtubeEmbed.regex,
           }
         )
         .nullable()

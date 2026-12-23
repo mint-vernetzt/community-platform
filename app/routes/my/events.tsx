@@ -589,6 +589,7 @@ function MyEvents() {
         loaderData.eventsWithPendingRequests.length > 0
           ? loaderData.eventsWithPendingRequests[0].slug
           : "";
+      // oxlint-disable-next-line
       setUpcoming(firstUpcoming[0]);
       setPast(firstPast[0]);
       setInvites(firstInvites[0]);

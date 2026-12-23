@@ -124,6 +124,8 @@ export function MapView(props: {
   useEffect(() => {
     // Default to open on desktop, closed on mobile
     if (isMobile) {
+      // TODO: Clean up oxlint error
+      // oxlint-disable-next-line
       setMapMenuIsOpen(false);
     } else {
       setMapMenuIsOpen(true);
@@ -135,6 +137,8 @@ export function MapView(props: {
       error: locales.components.Map.webGLNotSupported.stackError,
     });
     if (error !== null) {
+      // TODO: Clean up oxlint error
+      // oxlint-disable-next-line
       setNotSupported(true);
       return;
     }

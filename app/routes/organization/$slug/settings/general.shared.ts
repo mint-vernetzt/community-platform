@@ -112,10 +112,9 @@ export const createGeneralSchema = (
           );
         },
         {
-          message: insertParametersIntoLocale(
-            locales.route.validation.bio.max,
-            { max: BIO_MAX_LENGTH }
-          ),
+          error: insertParametersIntoLocale(locales.route.validation.bio.max, {
+            max: BIO_MAX_LENGTH,
+          }),
         }
       )
       .transform((value) => {

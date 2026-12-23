@@ -16,9 +16,9 @@ export function createChangeURLSchema(options: {
   const schema = z.object({
     slug: z
       .string(locales.validation.slug.pattern)
-      .min(3, { message: locales.validation.slug.minLength })
-      .max(50, { message: locales.validation.slug.maxLength })
-      .regex(/^[a-z0-9-_]+$/, { message: locales.validation.slug.pattern }),
+      .min(3, { error: locales.validation.slug.minLength })
+      .max(50, { error: locales.validation.slug.maxLength })
+      .regex(/^[a-z0-9-_]+$/, { error: locales.validation.slug.pattern }),
   });
   return schema;
 }

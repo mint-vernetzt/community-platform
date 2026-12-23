@@ -23,18 +23,18 @@ export const createRegisterSchema = (locales: RegisterLocales) => {
       }),
     firstName: z
       .string({
-        message: locales.validation.firstName,
+        error: locales.validation.firstName,
       })
       .trim(),
     lastName: z
       .string({
-        message: locales.validation.lastName,
+        error: locales.validation.lastName,
       })
       .trim(),
     email: z.email(locales.validation.email).trim(),
     password: z
       .string({
-        message: locales.validation.password.required,
+        error: locales.validation.password.required,
       })
       .min(8, locales.validation.password.min),
     termsAccepted: checkboxSchema,

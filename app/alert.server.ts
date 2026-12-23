@@ -16,7 +16,7 @@ const alertSchema = z.object({
   level: z
     .string()
     .refine((level) => alertLevels.includes(level as AlertLevel), {
-      message: "Invalid alert level",
+      error: "Invalid alert level",
     })
     .optional(),
   isRichtext: z.boolean().optional(),

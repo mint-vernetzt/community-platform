@@ -350,6 +350,7 @@ export async function loader(args: LoaderFunctionArgs) {
       sanitizedPathname,
       hideLoginOrRegisterCta,
       isBot,
+      now: new Date(),
     },
     {
       headers: combinedHeaders,
@@ -724,6 +725,7 @@ export default function App() {
     sanitizedPathname,
     hideLoginOrRegisterCta,
     isBot,
+    now,
   } = useLoaderData<typeof loader>();
   const location = useLocation();
   const nonce = useNonce();
@@ -970,7 +972,7 @@ export default function App() {
                     <Footer
                       locales={locales}
                       mode={mode}
-                      currentYear={new Date().getFullYear()}
+                      currentYear={now.getFullYear()}
                     />
                   ) : null}
                   {alert !== null ? (

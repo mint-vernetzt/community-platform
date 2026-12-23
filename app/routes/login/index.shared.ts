@@ -13,7 +13,7 @@ export const createLoginSchema = (locales: {
     email: z.email(locales.validation.email).trim(),
     password: z
       .string({
-        message: locales.validation.password.required,
+        error: locales.validation.password.required,
       })
       .min(8, locales.validation.password.min),
     loginRedirect: z.string().optional(),

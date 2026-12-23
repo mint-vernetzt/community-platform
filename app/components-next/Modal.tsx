@@ -137,6 +137,8 @@ function useRedirect(props: { searchParam: string }) {
     if (params) {
       path = `${path}?${params}`;
     }
+    // TODO: Clean up oxlint error
+    // oxlint-disable-next-line
     setRedirect(path);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
