@@ -19,6 +19,7 @@ import {
   IMAGE_MIME_TYPES,
   MAX_UPLOAD_FILE_SIZE,
 } from "./storage.shared";
+import { streamChunks } from "./lib/utils/stream";
 
 export function generatePathName(hash: string, extension: string) {
   return `${hash.substring(0, 2)}/${hash.substring(2, hash.length - 2)}/${hash.substring(hash.length - 2)}.${extension}`;
@@ -30,20 +31,6 @@ const uploadMeta = new WeakMap<File, { tempPath: string; hash: string }>();
 const tempFileCleanup = new FinalizationRegistry((tempPath: string) => {
   void unlink(tempPath).catch(() => {});
 });
-
-// Async-iterate a web ReadableStream to feed Node consumers.
-async function* streamChunks(stream: ReadableStream<Uint8Array>) {
-  const reader = stream.getReader();
-  try {
-    let chunk = await reader.read();
-    while (chunk.done === false) {
-      yield chunk.value;
-      chunk = await reader.read();
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 // Stream each uploaded file part to a temp file while hashing it in flight (no whole-file buffer).
 async function diskUploadHandler(fileUpload: FileUpload) {
