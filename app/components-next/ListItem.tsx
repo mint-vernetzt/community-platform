@@ -97,6 +97,7 @@ export function ListItem(
     hideAfter,
     locales,
     highlighted = false,
+    loading,
     ...linkProps
   } = props;
 
@@ -146,7 +147,7 @@ export function ListItem(
           {...linkProps}
         >
           <div className="h-18 w-18 min-h-18 min-w-18">
-            <Avatar size="full" {...entity} />
+            <Avatar size="full" {...entity} loading={loading} />
           </div>
           <div className={validChildren.length > 0 ? "@lg:min-w-55" : ""}>
             <p className={`text-primary text-sm font-bold line-clamp-2`}>
