@@ -1,6 +1,8 @@
 import {
   type ButtonHTMLAttributes,
   Children,
+  DetailedHTMLProps,
+  ImgHTMLAttributes,
   isValidElement,
   type PropsWithChildren,
   useEffect,
@@ -39,6 +41,10 @@ export type ImageProps = {
   resizeType?: "fit" | "fill";
   disableFadeIn?: boolean;
   gravity?: ImageGravity;
+  loading?: DetailedHTMLProps<
+    ImgHTMLAttributes<HTMLImageElement>,
+    HTMLImageElement
+  >["loading"];
 };
 
 function Image(props: PropsWithChildren<ImageProps>) {
@@ -46,6 +52,7 @@ function Image(props: PropsWithChildren<ImageProps>) {
     resizeType = "fill",
     disableFadeIn,
     gravity = "center",
+    loading,
     children,
   } = props;
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -88,6 +95,7 @@ function Image(props: PropsWithChildren<ImageProps>) {
               className={`w-full h-full ${
                 resizeType === "fit" ? "object-contain" : "object-cover"
               } ${gravityClass(gravity)}`}
+              loading={loading}
             />
           </noscript>
         ) : null}
@@ -104,6 +112,7 @@ function Image(props: PropsWithChildren<ImageProps>) {
                 ? "opacity-100 transition-opacity duration-200 ease-in"
                 : "opacity-0 invisible"
             } ${gravityClass(gravity)}`}
+            loading={loading}
             aria-hidden="true"
           />
         ) : null}
@@ -115,6 +124,7 @@ function Image(props: PropsWithChildren<ImageProps>) {
             onLoad={() => {
               setImageLoaded(true);
             }}
+            loading={loading}
             className={`relative w-full h-full inset-0 ${
               resizeType === "fit" ? "object-contain" : "object-cover"
             } ${gravityClass(gravity)} ${

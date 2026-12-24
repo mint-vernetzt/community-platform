@@ -972,6 +972,7 @@ export function MapView(props: {
                         organization.slug
                       )}
                       preventScrollReset
+                      loading="lazy"
                     >
                       <Button
                         as="link"
