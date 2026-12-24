@@ -4,7 +4,12 @@ import {
   Image,
   type ImageProps,
 } from "@mint-vernetzt/components/src/molecules/Image";
-import { Children, isValidElement } from "react";
+import {
+  Children,
+  DetailedHTMLProps,
+  ImgHTMLAttributes,
+  isValidElement,
+} from "react";
 import { Link, type LinkProps } from "react-router";
 
 function Avatar(props: AvatarProps) {
@@ -186,7 +191,7 @@ type AvatarSize = "xxs" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 type TextSize = "xxs" | "xs" | "sm" | "md" | "lg" | "xl";
 
-type AvatarProps = {
+export type AvatarProps = {
   size?: AvatarSize;
   textSize?: TextSize;
   to?: string;
@@ -195,6 +200,10 @@ type AvatarProps = {
   altSuffix?: string;
   prefetch?: LinkProps["prefetch"];
   as?: "a" | "link";
+  loading?: DetailedHTMLProps<
+    ImgHTMLAttributes<HTMLImageElement>,
+    HTMLImageElement
+  >["loading"];
 } & (
   | {
       name: string;

@@ -14,6 +14,8 @@ import { type ProjectTeamSettingsLocales } from "~/routes/project/$slug/settings
 import { type ProjectResponsibleOrganizationsSettingsLocales } from "~/routes/project/$slug/settings/responsible-orgs.server";
 import {
   Children,
+  DetailedHTMLProps,
+  ImgHTMLAttributes,
   isValidElement,
   type PropsWithChildren,
   type RefAttributes,
@@ -81,6 +83,10 @@ export function ListItem(
     listIndex?: number;
     hideAfter?: number;
     highlighted?: boolean;
+    loading?: DetailedHTMLProps<
+      ImgHTMLAttributes<HTMLImageElement>,
+      HTMLImageElement
+    >["loading"];
   }> &
     Partial<LinkProps & RefAttributes<HTMLAnchorElement>>
 ) {
